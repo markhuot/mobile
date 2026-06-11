@@ -202,6 +202,20 @@ final class FollowAwareTerminalView: TerminalView {
         enableWheelScrollGesture()
     }
 
+    override func bufferActivated(source: Terminal) {
+        super.bufferActivated(source: source)
+        syncNativeScrolling(isAlternateBuffer: source.isCurrentBufferAlternate)
+    }
+
+    private func syncNativeScrolling(isAlternateBuffer: Bool) {
+        isScrollEnabled = !isAlternateBuffer
+        bounces = !isAlternateBuffer
+        guard isAlternateBuffer else { return }
+        protectedContentOffset = nil
+        setContentOffset(.zero, animated: false)
+        setNeedsDisplay(bounds)
+    }
+
     private func enableWheelScrollGesture() {
         guard wheelScrollGesture == nil else { return }
         let gesture = UIPanGestureRecognizer(target: self, action: #selector(handleWheelScroll))
